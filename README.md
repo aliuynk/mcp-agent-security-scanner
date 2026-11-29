@@ -1,5 +1,9 @@
 # AgentShield 2027 — MCP Security Server, Prompt-Injection Scanner & EU AI Act Benchmark
 
+[![mcp-agent-security-scanner MCP server](https://glama.ai/mcp/servers/aliuynk/mcp-agent-security-scanner/badges/score.svg)](https://glama.ai/mcp/servers/aliuynk/mcp-agent-security-scanner)
+
+**Official MCP Registry:** `io.github.aliuynk/agentshield-mcp`
+
 Zero-dependency **Model Context Protocol (MCP)** security server and static scanner for Claude Desktop, Cursor, Windsurf, and VS Code.
 
 - **Live Browser X-Ray Scanner & Benchmark:** https://aliuynk.github.io/mcp-agent-security-scanner/
