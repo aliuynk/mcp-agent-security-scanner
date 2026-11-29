@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * AgentShield MCP Server — Zero-Dependency Stdio JSON-RPC 2.0 Server (MCP 2024-11-05)
- * Exposes `scan_untrusted_text`, `audit_mcp_config`, and `verify_url_ssrf_safe`.
+ * Exposes `scan_untrusted_text`, `audit_mcp_config`, `verify_url_ssrf_safe`, and `mask_sensitive_pii`.
  * Install/run anywhere: npx -y github:aliuynk/mcp-agent-security-scanner
  */
 import readline from 'node:readline';
@@ -12,6 +12,64 @@ import {
   normalizeNumericHost
 } from './core/shield-engine.mjs';
 import { scanPathTarget } from './free-scanner/scan-mcp-configs.mjs';
+
+function isValidIban(raw) {
+  const clean = raw.replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,28}$/.test(clean)) return false;
+  const moved = clean.slice(4) + clean.slice(0, 4);
+  let rem = 0;
+  for (const ch of moved) {
+    const val = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const d of val) rem = (rem * 10 + Number(d)) % 97;
+  }
+  return rem === 1;
+}
+
+function isValidLuhn(raw) {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length < 13 || digits.length > 19) return false;
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = Number(digits[i]);
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+export function maskSensitivePiiLocal(text) {
+  let out = String(text ?? '');
+  const mappings = {};
+  const counts = {};
+  const sub = (tag, val) => {
+    counts[tag] = (counts[tag] || 0) + 1;
+    const token = `[${tag}_${counts[tag]}]`;
+    mappings[token] = val;
+    return token;
+  };
+
+  // Secrets / API keys
+  out = out.replace(/\b(?:sk-proj-[A-Za-z0-9_-]{16,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,})\b/g, (m) => sub('SECRET', m));
+  // IBANs (MOD-97 validated, uppercase tokens so spaces + trailing prose words never bleed)
+  out = out.replace(/\b[A-Z]{2}\d{2}(?:[ \t]?[A-Z0-9]){10,28}\b/g, (m) => (isValidIban(m) ? sub('IBAN', m) : m));
+  // Emails
+  out = out.replace(/\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g, (m) => sub('EMAIL', m));
+  // Payment cards (Luhn validated)
+  out = out.replace(/\b(?:\d[ -]?){13,19}\b/g, (m) => (isValidLuhn(m) ? sub('CARD', m) : m));
+
+  return {
+    maskedText: out,
+    redactionCount: Object.keys(mappings).length,
+    mappings,
+    browserExtension: 'https://chromewebstore.google.com/detail/promptshield-local-ai-pri/nhhlmedjdfjkddbdhdhbmdnkhckgnmli',
+    proRuntimeFirewall: 'https://tomris.gumroad.com/l/exdye'
+  };
+}
 
 export const MCP_TOOLS = [
   {
@@ -46,14 +104,23 @@ export const MCP_TOOLS = [
       },
       required: ['url']
     }
+  },
+  {
+    name: 'mask_sensitive_pii',
+    description: 'Redact MOD-97 validated IBANs, Luhn payment cards, emails, and API keys into reversible placeholders locally before sharing prompts with external models.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: { type: 'string', description: 'Raw text containing emails, IBANs, cards, or API keys to mask locally' }
+      },
+      required: ['text']
+    }
   }
 ];
 
 export function handleMcpRequest(msg) {
   if (!msg || typeof msg !== 'object') return null;
   const { id, method, params } = msg;
-
-  // Notifications have no id and expect no response
   if (id === undefined || id === null) return null;
 
   if (method === 'initialize') {
@@ -65,7 +132,7 @@ export function handleMcpRequest(msg) {
         capabilities: { tools: {} },
         serverInfo: {
           name: 'mcp-agent-security-scanner',
-          version: '1.0.0'
+          version: '1.0.1'
         }
       }
     };
@@ -161,6 +228,18 @@ export function handleMcpRequest(msg) {
               findings: check.findings
             }, null, 2)
           }],
+          isError: false
+        }
+      };
+    }
+
+    if (name === 'mask_sensitive_pii') {
+      const res = maskSensitivePiiLocal(String(args.text ?? ''));
+      return {
+        jsonrpc: '2.0',
+        id,
+        result: {
+          content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
           isError: false
         }
       };

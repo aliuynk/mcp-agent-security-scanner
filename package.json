@@ -1,7 +1,7 @@
 {
   "name": "mcp-agent-security-scanner",
-  "version": "1.0.0",
-  "description": "Zero-dependency MCP stdio security server and static scanner for invisible Unicode tag smuggling, poisoned tool schemas, SSRF bypasses, and indirect prompt injection.",
+  "version": "1.0.1",
+  "description": "Zero-dependency MCP stdio security server and static scanner for invisible Unicode tag smuggling, poisoned tool schemas, PII masking, and SSRF bypasses.",
   "type": "module",
   "license": "MIT",
   "bin": {
