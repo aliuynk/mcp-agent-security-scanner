@@ -1,0 +1,17 @@
+name: "AgentShield MCP & Prompt-Injection Scanner"
+description: "Scan repositories and .cursor/claude MCP configs for poisoned tools, invisible U+E0000 Unicode tags, leaked keys, and SSRF sinks."
+author: "Ali Uyanik"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  path:
+    description: "Directory or file path to scan"
+    required: false
+    default: "."
+runs:
+  using: "composite"
+  steps:
+    - name: Run AgentShield MCP Config Scanner
+      shell: bash
+      run: node "${{ github.action_path }}/free-scanner/scan-mcp-configs.mjs" "${{ inputs.path }}"

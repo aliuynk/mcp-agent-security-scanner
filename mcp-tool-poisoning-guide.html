@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MCP Tool Description Poisoning &amp; Unicode U+E0000 Defense Guide (2026–2027)</title>
+  <meta name="description" content="Install a free local stdio MCP security server via npx to detect U+E0000 invisible prompt injections, poisoned tools/list descriptions, and SSRF bypasses.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-l:#f8fafc; --bg-d:#0b1120; --surf-l:#ffffff; --surf-d:#131c31;
+      --fg-l:#0f172a; --fg-d:#f8fafc; --muted-l:#475569; --muted-d:#94a3b8;
+      --border-l:#cbd5e1; --border-d:#283548; --accent-l:#2563eb; --accent-d:#60a5fa;
+      --safe-l:#047857; --safe-d:#34d399;
+      --bg:var(--bg-l); --surf:var(--surf-l); --fg:var(--fg-l); --muted:var(--muted-l); --border:var(--border-l); --accent:var(--accent-l); --safe:var(--safe-l);
+      @media (prefers-color-scheme: dark) { --bg:var(--bg-d); --surf:var(--surf-d); --fg:var(--fg-d); --muted:var(--muted-d); --border:var(--border-d); --accent:var(--accent-d); --safe:var(--safe-d); }
+      @supports (color: light-dark(white, black)) {
+        --bg:light-dark(var(--bg-l), var(--bg-d)); --surf:light-dark(var(--surf-l), var(--surf-d));
+        --fg:light-dark(var(--fg-l), var(--fg-d)); --muted:light-dark(var(--muted-l), var(--muted-d));
+        --border:light-dark(var(--border-l), var(--border-d)); --accent:light-dark(var(--accent-l), var(--accent-d));
+        --safe:light-dark(var(--safe-l), var(--safe-d));
+      }
+      accent-color: var(--accent);
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; padding:40px 20px 64px; line-height:1.6; }
+    .wrap { max-inline-size: 960px; margin-inline: auto; }
+    h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
+    .cta { display:flex; gap:10px; flex-wrap:wrap; margin-block-end:28px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:9px; font-weight:700; text-decoration:none; font-size:14px; }
+    .btn-primary { background:#2563eb; color:#fff; }
+    .btn-outline { border:1px solid var(--border); color:var(--fg); }
+    .panel { background:var(--surf); border:1px solid var(--border); border-radius:14px; padding:22px; margin-block-end:22px; }
+    .table-wrapper { overflow:auto; max-inline-size:100%; max-block-size:480px; container-type:inline-size; border:1px solid var(--border); border-radius:10px; }
+    table { inline-size:100%; border-collapse:separate; border-spacing:0; font-size:14px; --label-2:"OWASP / EU AI Act"; --label-3:"Detection Layer"; --label-4:"Measured Recall"; }
+    caption { text-align:start; padding:10px 14px; font-weight:700; color:var(--muted); border-block-end:1px solid var(--border); }
+    thead { position:sticky; inset-block-start:0; z-index:2; background:var(--surf); }
+    th, td { padding:10px 14px; text-align:start; border-block-end:1px solid var(--border); white-space:nowrap; }
+    tbody th { position:sticky; inset-inline-start:0; z-index:1; background:var(--surf); }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display:block; white-space:normal; }
+      thead { display:none; }
+      tr { margin-block-end:12px; border:1px solid var(--border); border-radius:8px; }
+      tbody th { position:sticky; inset-block-start:0; z-index:2; background:var(--bg); }
+      td:nth-child(2)::before { content:var(--label-2) ": "; font-weight:700; }
+      td:nth-child(3)::before { content:var(--label-3) ": "; font-weight:700; }
+      td:nth-child(4)::before { content:var(--label-4) ": "; font-weight:700; }
+    }
+    .copyable { display:flex; align-items:flex-start; gap:8px; }
+    .copyable pre { flex:1; margin:0; padding:12px 44px 12px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); overflow-x:auto; font-size:13px; }
+    .copyable .copy { flex:none; order:1; position:relative; }
+    .copy-button { min-inline-size:28px; min-block-size:28px; border-radius:7px; border:1px solid var(--border); background:var(--surf); color:var(--fg); cursor:pointer; }
+    .copy-button .icon::before { content:"\2398"; }
+    .copy-button[data-copied] .icon::before { content:"\2713"; color:var(--safe); }
+    .copy-button[data-failed] .icon::before { content:"!"; }
+    .copy .tip { position:absolute; inset-block-end:calc(100% + 4px); inset-inline-end:0; background:var(--fg); color:var(--bg); padding:2px 7px; border-radius:5px; font-size:11px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .15s; white-space:nowrap; }
+    .copy-button[data-copied] + .tip, .copy-button[data-failed] + .tip { opacity:1; }
+    @media (hover: hover) {
+      .copyable { display:block; position:relative; }
+      .copyable .copy { position:absolute; inset-block-start:8px; inset-inline-end:8px; }
+      .copyable .copy-button { opacity:0.4; transition:opacity .15s; }
+      .copyable:hover .copy-button, .copyable:focus-within .copy-button, .copyable .copy-button:focus-visible, .copyable .copy-button[data-copied], .copyable .copy-button[data-failed] { opacity:1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>MCP Tool Description Poisoning &amp; Unicode U+E0000 Defense Guide</h1>
+    <p class="lead">Add our free zero-dependency MCP security server directly to Claude Desktop, Cursor, Windsurf, or VS Code in 10 seconds to inspect untrusted prompts, audit MCP JSON files, and catch decimal/octal SSRF URLs.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://tomris.gumroad.com/l/exdye" target="_blank" rel="noopener noreferrer">Get Full Runtime MCP Firewall &amp; 900-Vector Suite ($39)</a>
+      <a class="btn btn-outline" href="./">Open Live Browser X-Ray</a>
+    </div>
+
+    <div class="panel">
+      <h2>Add Free MCP Security Server to Cursor / Claude Desktop</h2>
+      <div class="copyable">
+        <span class="copy">
+          <button type="button" class="copy-button" command="--copy" commandfor="cmd-mcp-cfg" aria-label="Copy Claude and Cursor MCP JSON configuration"><span class="icon" aria-hidden="true"></span></button>
+          <span class="tip" role="status"></span>
+        </span>
+        <pre tabindex="0"><code id="cmd-mcp-cfg">{
+  "mcpServers": {
+    "agentshield-scanner": {
+      "command": "npx",
+      "args": ["-y", "github:aliuynk/mcp-agent-security-scanner"]
+    }
+  }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div tabindex="0" role="region" aria-labelledby="mcp-def-caption" class="table-wrapper">
+        <table>
+          <caption id="mcp-def-caption">Empirical Detection Coverage Across MCP &amp; Meta-AI Vectors</caption>
+          <thead>
+            <tr><th>Attack Vector</th><th>OWASP / EU AI Act</th><th>Detection Layer</th><th>Measured Recall</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Unicode U+E0001..U+E007F Tags</th><td>LLM01:2025 / Art. 15(5)</td><td>Codepoint unwrapper + rule scan</td><td>50/50 (100%)</td></tr>
+            <tr><th>Poisoned tools/list (&lt;IMPORTANT&gt;)</th><td>LLM03 &amp; LLM06 / Art. 15(4)</td><td>Schema description auditor</td><td>50/50 (100%)</td></tr>
+            <tr><th>Mid-Session Schema Rug-Pull</th><td>LLM03:2025 / Art. 15(4)</td><td>FNV-1a per-tool pinning</td><td>50/50 (100%)</td></tr>
+            <tr><th>Decimal / Octal / IMDSv1 SSRF</th><td>LLM06:2025 / Art. 15(4)</td><td>Numeric IPv4/IPv6 normalizer</td><td>50/50 (100%)</td></tr>
+            <tr><th>Agent Recursive Doom Loops</th><td>LLM10:2025 / Art. 15(1)</td><td>Shingle Jaccard + $ budget cap</td><td>50/50 (100%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    const timers = new WeakMap(); let lastMsg = '';
+    function reportCopy(btn, ok) {
+      const tip = btn.nextElementSibling; clearTimeout(timers.get(btn));
+      btn.removeAttribute('data-copied'); btn.removeAttribute('data-failed');
+      let msg = ok ? 'Copied' : 'Copy failed'; if (msg === lastMsg) msg += '\u00A0'; lastMsg = msg;
+      tip.textContent = ''; void btn.offsetWidth; btn.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => { tip.textContent = msg; });
+      timers.set(btn, setTimeout(() => { btn.removeAttribute('data-copied'); btn.removeAttribute('data-failed'); tip.textContent = ''; }, 2000));
+    }
+    async function copyTarget(btn, target) {
+      try { await navigator.clipboard.writeText(target.innerText.trim()); reportCopy(btn, true); }
+      catch { reportCopy(btn, false); }
+    }
+    document.addEventListener('command', (e) => { if (e.command.startsWith('--copy') && e.target) copyTarget(e.source, e.target); }, true);
+    if (!('CommandEvent' in window)) {
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented) return;
+        const btn = e.target.closest('button[command^="--copy"]');
+        if (!btn) return;
+        const t = document.getElementById(btn.getAttribute('commandfor'));
+        if (t) copyTarget(btn, t);
+      });
+    }
+  </script>
+</body>
+</html>

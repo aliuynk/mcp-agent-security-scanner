@@ -1,0 +1,5 @@
+# AgentShield 2027
+- Live Scanner: https://aliuynk.github.io/mcp-agent-security-scanner/
+- Defense Guide: https://aliuynk.github.io/mcp-agent-security-scanner/mcp-tool-poisoning-guide.html
+- MCP Install: npx -y github:aliuynk/mcp-agent-security-scanner
+- Pro Suite ($39): https://tomris.gumroad.com/l/exdye

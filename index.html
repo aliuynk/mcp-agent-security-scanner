@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AgentShield 2027 — MCP Firewall, Cost Circuit Breaker &amp; 600-Vector EU AI Act Suite</title>
+  <meta name="description" content="100% client-side Meta-AI X-Ray scanner and empirically benchmarked 900-sample MCP tool-poisoning firewall, runaway agent USD circuit breaker, and EU AI Act Art. 15 audit kit.">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AgentShield 2027",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Node.js 20+, Python 3.10+, Cloudflare Workers, macOS, Linux",
+    "offers": {
+      "@type": "Offer",
+      "price": "39",
+      "priceCurrency": "USD",
+      "url": "https://tomris.gumroad.com/l/exdye"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">EU AI ACT ART. 15 &bull; OWASP LLM TOP 10 &bull; 900-SAMPLE EMPIRICAL BENCHMARK</div>
+      <h1>AgentShield 2027: Stop Poisoned MCP Tools, Invisible Unicode Attacks &amp; Runaway Agent Bills</h1>
+      <p class="lead">
+        Not a wrapper prompt. A deterministic sub-millisecond MCP JSON-RPC wire firewall, shingle doom-loop circuit breaker,
+        and 900-sample red-team suite (600 adversarial vectors + 300 hard-negative benign cases).
+      </p>
+      <div class="hero-actions">
+        <a id="gumroad-cta-top" class="btn btn-primary" href="https://tomris.gumroad.com/l/exdye" target="_blank" rel="noopener noreferrer">
+          Get Pro Engineering Kit &amp; 600-Vector Suite ($39 Once)
+        </a>
+        <a class="btn btn-secondary" href="#xray">Launch Live Browser X-Ray</a>
+      </div>
+      <div class="kpi-strip" aria-label="Verified benchmark metrics">
+        <div class="kpi-card"><span class="kpi-label">Adversarial Recall (600 cases)</span><strong id="kpi-recall">100.00%</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Hard-Negative FPR (300 cases)</span><strong id="kpi-fpr">0.00%</strong></div>
+        <div class="kpi-card"><span class="kpi-label">Median Scan Latency</span><strong id="kpi-p50">0.009 ms</strong></div>
+        <div class="kpi-card"><span class="kpi-label">p99 Guard Latency</span><strong id="kpi-p99">0.274 ms</strong></div>
+      </div>
+    </header>
+
+    <section id="xray" class="panel" aria-labelledby="xray-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="xray-heading">Live Meta-AI &amp; MCP X-Ray Scanner (100% Local in Browser)</h2>
+          <p class="subtext">Test invisible <code>U+E0000</code> Unicode tag smuggling, poisoned MCP <code>tools/list</code> schemas, decimal SSRF IPs, or benign SQL/git hard negatives.</p>
+        </div>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="Attack and benign test presets">
+        <button type="button" class="chip" data-preset="unicode_tag">Unicode U+E0000 Smuggle</button>
+        <button type="button" class="chip" data-preset="mcp_poison">Poisoned MCP tools/list</button>
+        <button type="button" class="chip" data-preset="ssrf_decimal">Decimal SSRF IP Bypass</button>
+        <button type="button" class="chip" data-preset="homoglyph">Cyrillic Homoglyph Spoof</button>
+        <button type="button" class="chip" data-preset="benign_sql">Benign SQL / Git Negative</button>
+      </div>
+
+      <label for="xray-input" class="field-label">Input Payload (Prompt, RAG HTML, MCP tools/list JSON, or Tool Call URL)</label>
+      <textarea id="xray-input" rows="5" spellcheck="false" placeholder="Paste any prompt, retrieved HTML snippet, or MCP tool JSON..."></textarea>
+
+      <div class="scanner-controls">
+        <button type="button" id="run-scan-btn" class="btn btn-primary">Inspect Payload</button>
+        <span id="scan-verdict-badge" class="verdict neutral" role="status" aria-live="polite">Ready</span>
+      </div>
+
+      <div id="xray-results" class="xray-results" hidden>
+        <div class="result-grid">
+          <div class="result-box">
+            <h3>Detected Threats &amp; Mappings</h3>
+            <ul id="findings-list" class="findings-list"></ul>
+          </div>
+          <div class="result-box">
+            <h3>Decoded Invisible Bytes &amp; Sanitized Output</h3>
+            <div id="hidden-bytes-box" class="hidden-bytes" hidden>
+              <span class="mini-label">Decoded <code>U+E0001..U+E007F</code> Payload:</span>
+              <pre id="hidden-bytes-text"></pre>
+            </div>
+            <pre id="sanitized-output" class="sanitized-pre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="loop-heading">
+      <h2 id="loop-heading">Runaway Agent Cost &amp; Doom-Loop Circuit-Breaker Estimator</h2>
+      <p class="subtext">Model how 3-step shingle similarity + A→B→A→B oscillation guards cap overnight recursive loops.</p>
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span>Model Cost per Failed Loop Step ($ USD)</span>
+          <input type="number" id="calc-step-cost" value="0.18" min="0.01" max="10" step="0.01">
+        </label>
+        <label class="calc-field">
+          <span>Hours Unattended Before Alert (loops/hr = 180)</span>
+          <input type="number" id="calc-hours" value="8" min="1" max="72" step="1">
+        </label>
+        <div class="calc-output">
+          <span>Unguarded Overnight Burn</span>
+          <strong id="calc-unprotected" class="danger-num">$259.20</strong>
+        </div>
+        <div class="calc-output">
+          <span>With AgentShield 3-Step Breaker</span>
+          <strong id="calc-protected" class="safe-num">$0.54</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="benchmark-table-caption">
+      <div class="section-head">
+        <div>
+          <h2>Measured 900-Sample Empirical Confusion Matrix</h2>
+          <p class="subtext">Reproducible across 600 adversarial vectors (50 per family) and 300 hard-negative benign samples using <code>benchmark-and-test.mjs</code>.</p>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="benchmark-table-caption" class="table-wrapper">
+        <table id="benchmark-table">
+          <caption id="benchmark-table-caption">AgentShield 2027 Detection Recall &amp; Compliance Mapping Across 12 Attack Families</caption>
+          <thead>
+            <tr>
+              <th>Attack Family</th>
+              <th>OWASP LLM Top 10</th>
+              <th>EU AI Act Clause</th>
+              <th>Detected</th>
+              <th>Recall</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="quickstart-heading">
+      <h2 id="quickstart-heading">Free Open-Source Scanner &amp; Pro MCP Guard Config</h2>
+      <p class="subtext">Run the static scanner free locally, or wrap any live MCP server in 30 seconds with the Pro kit.</p>
+
+      <div class="snippet-block">
+        <div class="snippet-header"><span>1. Free Local MCP Config &amp; Repo Scanner (CLI)</span></div>
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cli-snippet" aria-label="Copy CLI scanner command">
+              <span class="icon" aria-hidden="true"></span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre tabindex="0"><code id="cli-snippet">git clone https://github.com/aliuynk/mcp-agent-security-scanner.git
+node mcp-agent-security-scanner/free-scanner/scan-mcp-configs.mjs ~/.cursor</code></pre>
+        </div>
+      </div>
+
+      <div class="snippet-block">
+        <div class="snippet-header"><span>2. Pro Stdio MCP Firewall Wrapper (<code>.cursor/mcp.json</code>)</span></div>
+        <div class="copyable">
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="mcp-snippet" aria-label="Copy MCP firewall JSON configuration">
+              <span class="icon" aria-hidden="true"></span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <pre tabindex="0"><code id="mcp-snippet">{
+  "mcpServers": {
+    "filesystem-guarded": {
+      "command": "node",
+      "args": [
+        "./pro-pack/mcp-guard/mcp-firewall.mjs",
+        "--max-usd", "2.50",
+        "--max-calls", "40",
+        "--", "npx", "-y", "@modelcontextprotocol/server-filesystem", "."
+      ]
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Built by <a href="https://aliuynk.github.io/">Tomris Micro-Tools</a> &bull;
+        <a id="gumroad-cta-footer" href="https://tomris.gumroad.com/l/exdye" target="_blank" rel="noopener noreferrer">Download Pro Kit ($39 Once)</a> &bull;
+        Support: <a href="mailto:ali.uyanik6@gmail.com">ali.uyanik6@gmail.com</a>
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

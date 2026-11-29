@@ -1,0 +1,28 @@
+{
+  "name": "mcp-agent-security-scanner",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP stdio security server and static scanner for invisible Unicode tag smuggling, poisoned tool schemas, SSRF bypasses, and indirect prompt injection.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "mcp-agent-security-scanner": "./mcp-server.mjs",
+    "agentshield-scan": "./free-scanner/scan-mcp-configs.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliuynk/mcp-agent-security-scanner.git"
+  },
+  "homepage": "https://aliuynk.github.io/mcp-agent-security-scanner/",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-security",
+    "prompt-injection",
+    "ssrf",
+    "eu-ai-act"
+  ]
+}
